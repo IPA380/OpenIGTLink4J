@@ -21,6 +21,7 @@ import msg.OIGTL_RTSMessage;
 import msg.OIGTL_STPMessage;
 import msg.OIGTL_STTMessage;
 import msg.OpenIGTMessage;
+import msg.capability.GetCapabilityMessage;
 import protocol.MessageHandler;
 
 /**
@@ -48,7 +49,9 @@ public class TestMessageHandler extends MessageHandler {
 
 	@Override
 	public String[] getCapability() {
-		return new String[0];
+		return new String[] {
+			GetCapabilityMessage.DATA_TYPE
+		};
 	}
 	
 	@Override

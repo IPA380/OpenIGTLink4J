@@ -12,10 +12,12 @@
 package network;
 
 import java.io.IOException;
+import java.net.ConnectException;
 import java.net.Socket;
 import java.net.UnknownHostException;
 
 import javax.net.SocketFactory;
+
 import msg.OpenIGTMessage;
 import protocol.MessageParser;
 
@@ -100,7 +102,7 @@ public class ClientThread extends MyLoopedRunnable implements IOpenIGTMessageSen
 						createSocket(), 
 						client, this, messageParser);
 			} catch (IOException e) {
-				e.printStackTrace();
+				log.warn("Could not connect to {}:{}. {}", ip, port, e.getMessage());
 			}
 		}
 		else {
@@ -114,11 +116,18 @@ public class ClientThread extends MyLoopedRunnable implements IOpenIGTMessageSen
 	}
 
 	private Socket createSocket() throws IOException, UnknownHostException {
-		Socket retVal = socketFactory.createSocket(ip, port);
-//		if (retVal instanceof SSLSocket) {
-//			((SSLSocket)retVal).setEnabledProtocols(protocols);
-//			((SSLSocket)retVal).setEnabledCipherSuites(cipher_suites);
-//		}
+		Socket retVal = null;
+		try {
+			retVal = socketFactory.createSocket(ip, port);
+	//		if (retVal instanceof SSLSocket) {
+	//			((SSLSocket)retVal).setEnabledProtocols(protocols);
+	//			((SSLSocket)retVal).setEnabledCipherSuites(cipher_suites);
+	//		}
+		}
+		catch (ConnectException e) {
+			log.warn("Could not connect to {}:{}. {}", ip, port, e.getMessage());
+			throw e;
+		}
 		return retVal;
 	}
 	
@@ -130,13 +139,14 @@ public class ClientThread extends MyLoopedRunnable implements IOpenIGTMessageSen
 	@Override
 	public synchronized void stop(){
 		super.stop();
+		disableConnectionRetry();
 		
 		/* once stopped, close the client connection */        
 		if (netManager != null) {
 			netManager.stop();
 			netManager = null;
         }
-		log.info("Client Stopped.") ;
+		log.info("Client for {}:{} stopped.", ip, port) ;
 	}
 	
 	/**

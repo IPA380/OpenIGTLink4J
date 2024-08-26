@@ -3,6 +3,8 @@ import org.junit.runners.Suite;
 import org.junit.runners.Suite.SuiteClasses;
 
 import msg.AllMessageTests;
+import network.ClientAutodiscoverTest;
+import network.ClientTest;
 import network.QueryMechanismTest;
 import network.StreamingMechanismTest;
 
@@ -11,8 +13,9 @@ import network.StreamingMechanismTest;
 	
 	AllMessageTests.class,
 	QueryMechanismTest.class,
-	StreamingMechanismTest.class
-	
+	StreamingMechanismTest.class,
+	ClientTest.class,
+	ClientAutodiscoverTest.class	
 })
 public class AllTests {
 
