@@ -45,7 +45,7 @@ public abstract class AutoDiscoveryOpenIGTLinkClient extends OpenIGTLinkClient {
 	 **/
 	@Override
 	public void start() throws UnknownHostException, IOException {
-		client = new Client(port, this, true, messageParser);
+		client = new Client(ipAdress, port, this, true, messageParser);
 	}
 
 	/**
@@ -61,7 +61,7 @@ public abstract class AutoDiscoveryOpenIGTLinkClient extends OpenIGTLinkClient {
 	 **/
 	@Override
 	public void start(boolean automaticConnectionRetry) throws UnknownHostException, IOException {
-		client = new Client(port, this, automaticConnectionRetry, 
+		client = new Client(ipAdress, port, this, automaticConnectionRetry, 
 				messageParser);
 	}
 

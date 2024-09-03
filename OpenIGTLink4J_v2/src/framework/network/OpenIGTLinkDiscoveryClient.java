@@ -10,6 +10,7 @@ public class OpenIGTLinkDiscoveryClient extends OpenIGTLinkClient {
 
 	private String[] minimumCapability;
 	private boolean[] capabilityFounds;
+	private String[] capabilities;
 
 	public OpenIGTLinkDiscoveryClient(String ipAdress, int port, 
 			String... minimumCapability) {
@@ -26,11 +27,14 @@ public class OpenIGTLinkDiscoveryClient extends OpenIGTLinkClient {
 			/* store the last last received transform */
 			CapabilityMessage capaMsg = (CapabilityMessage)message;
 			ArrayList<String> capas = capaMsg.GetCapabilityList();
-			capabilityFounds = new boolean[minimumCapability.length];
-			for (int i = 0; i < minimumCapability.length; i++) {
-				for (String capa : capas) {
-					if (minimumCapability[i].equals(capa)) {
-						capabilityFounds[i] = true;
+			if (capas != null) {
+				capabilities = capaMsg.getCapabilities();
+				capabilityFounds = new boolean[minimumCapability.length];
+				for (int i = 0; i < minimumCapability.length; i++) {
+					for (String capa : capas) {
+						if (minimumCapability[i].equals(capa)) {
+							capabilityFounds[i] = true;
+						}
 					}
 				}
 			}
@@ -50,6 +54,10 @@ public class OpenIGTLinkDiscoveryClient extends OpenIGTLinkClient {
 	
 	public boolean[] capabilitiesConfirmed() {
 		return capabilityFounds;
+	}
+	
+	public String[] getCapabilities() {
+		return capabilities;
 	}
 	
 	@Override

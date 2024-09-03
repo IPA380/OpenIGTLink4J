@@ -12,9 +12,7 @@
 package network;
 
 import java.io.IOException;
-import java.net.Socket;
 import java.net.UnknownHostException;
-import java.util.Iterator;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -69,27 +67,7 @@ public class Client extends OpenITGNode {
      * 		flag indicating whether the client will attempt an automatic
      * 		reconnect after a disconnect
      **/
-	public Client(int port, MessageHandler messageHandler, boolean automaticConnectionRetry, 
-			MessageParser messageParser) throws UnknownHostException, IOException {
-		super(messageHandler);
-		
-		String[] matchingIPs = autodiscover(port);
-
-		this.start(matchingIPs[0], port, automaticConnectionRetry, messageParser);
-	}
-
-    /**
-     * Constructor to create a new {@link Client} with auto discovery and start it
-     * 
-     * @param port
-     * 		the port the client will connect to
-     * @param messageHandler
-     * 		the message handler that will be called to handle new messages
-     * @param automaticConnectionRetry
-     * 		flag indicating whether the client will attempt an automatic
-     * 		reconnect after a disconnect
-     **/
-	public static String[] autodiscover(int port, String... minimumCapability) throws UnknownHostException, IOException {
+	public static ServerAdress[] autodiscover(int port, String... minimumCapability) throws UnknownHostException, IOException {
 		long start = System.currentTimeMillis();
 		OIGTLServerAutoDiscoverer autodiscover = new OIGTLServerAutoDiscoverer(port, minimumCapability);
 		ExecutorService threadPool = Executors.newFixedThreadPool(1);
@@ -99,7 +77,8 @@ public class Client extends OpenITGNode {
 				TimeUnit.MILLISECONDS.sleep(10);
 			} catch (InterruptedException e) {}			
 		}
-		String[] matchingIPs = autodiscover.getMatchingIPs();
+		threadPool.shutdownNow();
+		ServerAdress[] matchingIPs = autodiscover.getMatchingIPs();
 		
 		for (int i = 0; i < matchingIPs.length; i++) {
 			LoggerFactory.getLogger("Client").info(
@@ -121,6 +100,7 @@ public class Client extends OpenITGNode {
 	 * @throws IOException
 	 * 		if an I/O error occurs when creating the socket
 	 **/
+	
 	protected void start(String ip, int port, boolean automaticConnectionRetry, 
 			MessageParser messageParser) throws UnknownHostException, IOException {
 		if (clientThread == null) {

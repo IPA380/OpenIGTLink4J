@@ -49,10 +49,10 @@ public class ClientAutodiscoverTest {
 		serverMessageHandler = new TestMessageHandler();
 		server = new Server(SERVER_PORT, serverMessageHandler, null);
 		
-		String [] hosts = Client.autodiscover(SERVER_PORT, GetCapabilityMessage.DATA_TYPE);
+		ServerAdress[] hosts = Client.autodiscover(SERVER_PORT, GetCapabilityMessage.DATA_TYPE);
 		
 		clientMessageHandler = new TestMessageHandler();
-		client = new Client(SERVER_PORT, clientMessageHandler, 
+		client = new Client(hosts[0].ip, hosts[0].port, clientMessageHandler, 
 				true, null);
 		try {
 			Thread.sleep(1000);
@@ -110,7 +110,8 @@ public class ClientAutodiscoverTest {
 			e.printStackTrace();
 		}
 		
-		assertEquals("Test active threads", 2, Thread.activeCount());
+		int activeCount = Thread.activeCount();
+		assertEquals("Test active threads", 2, activeCount);
 		log.info("done");
 	}
 

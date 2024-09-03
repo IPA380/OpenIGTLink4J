@@ -15,6 +15,7 @@ import java.net.NetworkInterface;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -31,13 +32,15 @@ import msg.capability.GetCapabilityMessage;
  */
 public class OIGTLServerAutoDiscoverer extends MyLoopedRunnable{
 
+	private static final int CAPABILITY_CONFIRMATION_TIMEOUT = 2000;
 	private int port;
 	private ExecutorService threadPool;
 	
-	private ArrayList<IP> matchingIPs = null;
+	private ArrayList<ServerAdress> serverAdresses = null;
 	private SocketConnectionTestRunnable[] socketTesters;
 	private final String[] minimumCapability;
 	private boolean allCapabilitiesConfirmed = false;
+	private String[] localAdress;
 
 	public OIGTLServerAutoDiscoverer(int port, String... minimumCapability) {
 		super("ClientAutoDiscoverer");
@@ -47,11 +50,12 @@ public class OIGTLServerAutoDiscoverer extends MyLoopedRunnable{
 
 	@Override
 	protected void update() {
-		if (matchingIPs == null) {
-			matchingIPs = new ArrayList<IP>();
-		    String localAdress = null;
+		/** initial round, test for open sockets at port */
+		if (serverAdresses == null) {
+			serverAdresses = new ArrayList<ServerAdress>();
+		    localAdress = null;
 			localAdress = getIPAddress(true);
-		    String ipRange = localAdress.substring(0, localAdress.lastIndexOf("."));
+		    String ipRange = localAdress[0].substring(0, localAdress[0].lastIndexOf("."));
 		    
 		    threadPool = Executors.newFixedThreadPool(255);
 		    socketTesters = new SocketConnectionTestRunnable[255];
@@ -63,11 +67,19 @@ public class OIGTLServerAutoDiscoverer extends MyLoopedRunnable{
 					threadPool.execute(socketTesters[i]);
 				}
 		    } catch (RejectedExecutionException e) {}
+		    
+			try {
+				if (threadPool != null) {
+					threadPool.awaitTermination(2, TimeUnit.SECONDS);				
+				}
+			} catch (InterruptedException e) {}
 		}
+		/** second round, connect OIGTL clients to verify capability */
 		else {
-			OpenIGTLinkDiscoveryClient[] clients = new OpenIGTLinkDiscoveryClient[matchingIPs.size()];
+			/** connect the OIGTL clients and send GetCapability message */
+			OpenIGTLinkDiscoveryClient[] clients = new OpenIGTLinkDiscoveryClient[serverAdresses.size()];
 			for (int i = 0; i < clients.length; i++) {
-				clients[i] = new OpenIGTLinkDiscoveryClient(matchingIPs.get(i).ip, port,
+				clients[i] = new OpenIGTLinkDiscoveryClient(serverAdresses.get(i).ip, port,
 						minimumCapability);
 				try {
 					clients[i].start();
@@ -77,33 +89,52 @@ public class OIGTLServerAutoDiscoverer extends MyLoopedRunnable{
 						} catch (InterruptedException e) {}
 					}
 					clients[i].sendIfConnected(new GetCapabilityMessage(""));
-				} catch (UnknownHostException e1) {
-					e1.printStackTrace();
 				} catch (IOException e1) {
 					e1.printStackTrace();
 				}
 			}
+			/** wait for capability confirmed flag to be set */
 			for (int i = 0; i < clients.length; i++) {
-				while (clients[i].capabilityConfirmed() == null) {
+				long startTime = System.currentTimeMillis();
+				while (clients[i].capabilityConfirmed() == null && 
+						getTimeSince(startTime) < CAPABILITY_CONFIRMATION_TIMEOUT) {
 					try {
 						TimeUnit.MILLISECONDS.sleep(50);
 					} catch (InterruptedException e) {}
 				}
-				Boolean capabilityConfirmed = clients[i].capabilityConfirmed();
-				matchingIPs.get(i).capabilityConfirmed = capabilityConfirmed;
-			}
-			for (int i = matchingIPs.size()-1; i >= 0; i--) {
-				if (!matchingIPs.get(i).capabilityConfirmed) {
-					matchingIPs.remove(i);
+				ServerAdress serverAdress = serverAdresses.get(i);
+				if (getTimeSince(startTime) < CAPABILITY_CONFIRMATION_TIMEOUT) {
+					Boolean capabilityConfirmed = clients[i].capabilityConfirmed();
+					serverAdress.isOIGTLServer = true;
+					serverAdress.capabilityConfirmed = capabilityConfirmed;
+					serverAdress.capablilities = clients[i].getCapabilities();
 				}
+				else {
+					serverAdress.isOIGTLServer = false;
+					serverAdress.capabilityConfirmed = false;
+				}
+			}
+			for (int i = serverAdresses.size()-1; i >= 0; i--) {
+				if (!serverAdresses.get(i).capabilityConfirmed) {
+					serverAdresses.remove(i);
+				}
+				clients[i].stop();
 			}
 			allCapabilitiesConfirmed  = true;
 			alive = false;
 		}
 	}
 
+	private long getTimeSince(long startTime) {
+		return System.currentTimeMillis() - startTime;
+	}
+
 	public void signalPotentialMatch(String matchingIP) {
-		this.matchingIPs.add(new IP(matchingIP, false));
+		boolean isLoopback = false;
+		for (int i = 0; i < localAdress.length; i++) {
+			isLoopback = isLoopback | matchingIP.equals(localAdress[i]);
+		}
+		this.serverAdresses.add(new ServerAdress(matchingIP, port, isLoopback, false));
 		
 		try {
 			TimeUnit.MILLISECONDS.sleep(1000);
@@ -113,18 +144,18 @@ public class OIGTLServerAutoDiscoverer extends MyLoopedRunnable{
 		}
 	}
 
-	public String[] getMatchingIPs() {
-		if (matchingIPs == null) {
-			return new String[0];
+	public ServerAdress[] getMatchingIPs() {
+		if (serverAdresses == null) {
+			return new ServerAdress[0];
 		}
 		try {
 			if (threadPool != null) {
 				threadPool.awaitTermination(2, TimeUnit.SECONDS);				
 			}
 		} catch (InterruptedException e) {}
-		String[] retVal = new String[matchingIPs.size()];
+		ServerAdress[] retVal = new ServerAdress[serverAdresses.size()];
 		for (int i = 0; i < retVal.length; i++) {
-			retVal[i] = matchingIPs.get(i).ip;
+			retVal[i] = serverAdresses.get(i);
 		} 
 		return retVal;
 	}
@@ -134,7 +165,8 @@ public class OIGTLServerAutoDiscoverer extends MyLoopedRunnable{
      * @param useIPv4   true=return ipv4, false=return ipv6
      * @return  address or empty string
      */
-    public static String getIPAddress(boolean useIPv4) {
+    public static String[] getIPAddress(boolean useIPv4) {
+    	ArrayList<String> retVal = new ArrayList<String>();
         try {
             List<NetworkInterface> interfaces = Collections.list(NetworkInterface.getNetworkInterfaces());
             for (NetworkInterface intf : interfaces) {
@@ -147,18 +179,19 @@ public class OIGTLServerAutoDiscoverer extends MyLoopedRunnable{
 
                         if (useIPv4) {
                             if (isIPv4) 
-                                return sAddr;
+                                retVal.add(sAddr);
                         } else {
                             if (!isIPv4) {
                                 int delim = sAddr.indexOf('%'); // drop ip6 zone suffix
-                                return delim<0 ? sAddr.toUpperCase() : sAddr.substring(0, delim).toUpperCase();
+                                String address = delim<0 ? sAddr.toUpperCase() : sAddr.substring(0, delim).toUpperCase();
+                                retVal.add(address);
                             }
                         }
                     }
                 }
             }
         } catch (Exception ignored) { } // for now eat exceptions
-        return "";
+        return retVal.toArray(new String[retVal.size()]);
     }
 
 	public boolean areAllCapabilitiesConfirmed() {

@@ -128,14 +128,23 @@ public class CapabilityMessage extends OIGTL_DataMessage {
         return capabilityList;
     }
 
+    /**
+     *** To get capability array
+     *** 
+     * @return the capabilities
+     */
+    public String[] getCapabilities() {
+        return capabilityList.toArray(new String[0]);
+    }
+
     @Override
     public String toString() {
-        String capabilityString = "CAPABILITY Device Name           : " + getDeviceName();
+        String capabilityString = "CAPABILITY Device Name: " + getDeviceName();
         if (capabilityList != null) {
-	        Iterator<String> it = capabilityList.iterator();
-	        while (it.hasNext()) {
-	        	capabilityString = capabilityString.concat(it.next());
-	        }
+        	capabilityString = capabilityString.concat("CAPAs: ");
+	        for (String capa : capabilityList) {
+	        	capabilityString = capabilityString.concat(capa.concat("; "));
+			}
         }
         else
         	capabilityString += " Capability is null";
