@@ -11,7 +11,6 @@
  
 package msg.point;
 
-import msg.point.PointElement;
 import util.MessageTestHelper;
 
 public class PointMessageTestData {

@@ -20,6 +20,7 @@ import msg.OpenIGTMessage;
  *
  */
 public class MessageTestHelper {
+	@SuppressWarnings("unused")
 	private final static char[] HEX_ARRAY = "0123456789ABCDEF".toCharArray();
 
 	/**

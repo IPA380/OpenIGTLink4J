@@ -12,7 +12,6 @@
 package msg.capability;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 
 import msg.OIGTL_DataMessage;
 import util.BytesArray;

@@ -91,7 +91,7 @@ public class PolyDataMessage extends OIGTL_DataMessage{
 	 * scalar or a array of length 3
 	 */
 	public void scalePoints(float...scalor) {
-		if (scalor.length != 1 || scalor.length != 3) {
+		if (!(scalor.length == 1 || scalor.length == 3)) {
 			throw new IllegalArgumentException("Scalor size must be 1 or 3");
 		}
 		float[] scalor_int = scalor;

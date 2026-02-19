@@ -11,7 +11,6 @@
  
 package msg.status;
 
-import msg.status.Status;
 import msg.status.Status.STATUS;
 import util.MessageTestHelper;
 
