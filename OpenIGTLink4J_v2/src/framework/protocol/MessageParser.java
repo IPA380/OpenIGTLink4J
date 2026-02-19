@@ -23,6 +23,11 @@ import msg.image.STTImageMessage;
 import msg.ndarray.NDArrayMessage;
 import msg.point.GetPointMessage;
 import msg.point.PointMessage;
+import msg.polydata.GetPolyDataMessage;
+import msg.polydata.PolyDataMessage;
+import msg.polydata.RTSPolyDataMessage;
+import msg.polydata.STPPolyDataMessage;
+import msg.polydata.STTPolyDataMessage;
 import msg.position.GetPositionMessage;
 import msg.position.PositionMessage;
 import msg.position.RTSPositionMessage;
@@ -228,23 +233,17 @@ public class MessageParser {
 			if ( dataType.equals(GetPointMessage.DATA_TYPE) )
 				return new GetPointMessage(header, body);
 
-			/* POLYDATA
-			TODO: Implement PolyDataMessage	
-						if ( dataType.equals(PolyDataMessage.DATA_TYPE) )
-							return new PolyDataMessage(header, body);
-			TODO: Implement GetPolyDataMessage
-						if ( dataType.equals(GetPolyDataMessage.DATA_TYPE) )
-							return new GetPolyDataMessage(header, body);
-			TODO: Implement STT_PolyDataMessage
-						if ( dataType.equals(STTPolyDataMessage.DATA_TYPE) )
-							return new STTPolyDataMessage(header, body);
-			TODO: Implement STP_PolyDataMessage
-						if ( dataType.equals(STPPolyDataMessage.DATA_TYPE) )
-							return new STPPolyDataMessage(header, body);
-			TODO: Implement RTS_PolyDataMessage
-						if ( dataType.equals(RTSPolyDataMessage.DATA_TYPE) )
-							return new RTSPolyDataMessage(header, body);	
-			*/
+			/* POLYDATA */
+			if ( dataType.equals(PolyDataMessage.DATA_TYPE) )
+				return new PolyDataMessage(header, body);
+			if ( dataType.equals(GetPolyDataMessage.DATA_TYPE) )
+				return new GetPolyDataMessage(header, body);
+			if ( dataType.equals(STTPolyDataMessage.DATA_TYPE) )
+				return new STTPolyDataMessage(header, body);
+			if ( dataType.equals(STPPolyDataMessage.DATA_TYPE) )
+				return new STPPolyDataMessage(header, body);
+			if ( dataType.equals(RTSPolyDataMessage.DATA_TYPE) )
+				return new RTSPolyDataMessage(header, body);
 
 			/* QuaternionTrackingData */		
 			if ( dataType.equals(QuaternionTrackingDataMessage.DATA_TYPE) )
