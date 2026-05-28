@@ -31,10 +31,13 @@ import msg.capability.GetCapabilityMessage;
 import msg.image.GetImageMessage;
 import msg.point.GetPointMessage;
 import msg.position.GetPositionMessage;
+import msg.sensor.GetSensorMessage;
+import msg.sensor.SensorMessage;
 import msg.status.GetStatusMessage;
 import msg.track.tdata.GetTrackingDataMessage;
 import msg.trajectory.GetTrajectoryMessage;
 import msg.transform.GetTransformMessage;
+import msg.transform.TransformMessage;
 
 public class QueryMechanismTest {
 
@@ -79,22 +82,26 @@ public class QueryMechanismTest {
 	}
 
 	@Test
-	public void testTransfrom() throws UnknownHostException, IOException {
+	public void testTransformSpeed() throws UnknownHostException, IOException {
 		int minResponseTime = Integer.MAX_VALUE;
 		Vector<OpenIGTMessage> receivedMessages = clientMessageHandler.getReceivedMessages();
 		int i = 1;
 		for (i = 1; i < 20000; i += 1) {
 			receivedMessages.clear();
-			client.send(new GetTransformMessage("TEST"));
+			client.send(new GetTransformMessage("TEST_TRANSFORM"));
 			try {
 				Thread.sleep(i);
 			} catch (InterruptedException e) {}
-			if (!receivedMessages.isEmpty() &&
-					receivedMessages.lastElement().getDeviceName().equals("TEST")){
-				minResponseTime = i;
-				log.info("Fastest reply to GET_TRANS after " + i + " ms");
-				break;
-			}
+			if (!receivedMessages.isEmpty()) {
+        OpenIGTMessage lastElement = receivedMessages.lastElement();
+        assertTrue(lastElement instanceof TransformMessage);
+        assertTrue(lastElement.getDeviceName().equals("TEST_TRANSFORM"));
+        if (i < minResponseTime){
+          minResponseTime = i;          
+          log.info("Fastest reply to GET_TRANS after " + i + " ms");
+          break;
+        }
+      }
 			try {
 				Thread.sleep(100);
 			} catch (InterruptedException e) {}
@@ -102,6 +109,36 @@ public class QueryMechanismTest {
 		assertTrue("Testing reply reception after " + i + " ms", 
 				minResponseTime <= i);
 	}
+
+
+  @Test
+  public void testSensorSpeed() throws UnknownHostException, IOException {
+    int minResponseTime = Integer.MAX_VALUE;
+    Vector<OpenIGTMessage> receivedMessages = clientMessageHandler.getReceivedMessages();
+    int i = 1;
+    for (i = 1; i < 20000; i += 1) {
+      receivedMessages.clear();
+      client.send(new GetSensorMessage("TEST_SENSOR"));
+      try {
+        Thread.sleep(i);
+      } catch (InterruptedException e) {}
+      if (!receivedMessages.isEmpty()) {
+        OpenIGTMessage lastElement = receivedMessages.lastElement();
+        assertTrue(lastElement instanceof SensorMessage);
+        assertTrue(lastElement.getDeviceName().equals("TEST_SENSOR"));
+        if (i < minResponseTime){
+          minResponseTime = i;          
+          log.info("Fastest reply to GET_SENSOR after " + i + " ms");
+          break;
+        }
+      }
+      try {
+        Thread.sleep(100);
+      } catch (InterruptedException e) {}
+    }
+    assertTrue("Testing reply reception after " + i + " ms", 
+        minResponseTime <= i);
+  }
 
 	@Test
 	public void testImage() throws UnknownHostException, IOException {

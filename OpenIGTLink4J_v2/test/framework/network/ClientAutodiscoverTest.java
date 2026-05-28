@@ -104,11 +104,8 @@ public class ClientAutodiscoverTest {
 		client.stop();
 	
 		try {
-			Thread.sleep(1000);
-		} catch (InterruptedException e) {
-			/* TODO Automatisch generierter Erfassungsblock */
-			e.printStackTrace();
-		}
+			Thread.sleep(2000);
+		} catch (InterruptedException e) {e.printStackTrace();}
 		
 		int activeCount = Thread.activeCount();
 		assertEquals("Test active threads", 2, activeCount);

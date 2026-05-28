@@ -11,6 +11,7 @@
  
 package util;
 
+import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -38,6 +39,8 @@ public class Header {
 	protected long body_size;
 	/** 64 bit CRC for body data */
 	protected long crc = Long.MIN_VALUE;
+	
+	protected Logger log = LoggerFactory.getLogger(Header.class);
 	
 	/**
 	 *** Destination Constructor
@@ -222,6 +225,9 @@ public class Header {
 		BytesArray bytesArray = new BytesArray();
 		bytesArray.putLong(version, 2);
 		bytesArray.putString(dataType, 12);
+		if (deviceName.length() > 20) {
+      log.warn("DeviceName to long ({} > 20)", deviceName.length());
+    }
 		bytesArray.putString(deviceName, 20);
 		bytesArray.putULong(Math.max(timeStampSec, 0), 4);
 		bytesArray.putULong(Math.max(timeStampSecFrac, 0), 4);

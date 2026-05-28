@@ -210,7 +210,10 @@ public class SensorMessage extends OIGTL_DataMessage {
 	
 	@Override
 	public byte[] getBody(){
-		byte[] bytes = sensorData.getBytes();
+	  byte[] bytes = new byte[0];
+	  if (sensorData != null) {
+	   bytes = sensorData.getBytes();
+    }
 		return bytes;
 	}
 	
