@@ -14,7 +14,6 @@ package util;
 import java.util.Arrays;
 
 import msg.point.PointMessage;
-import msg.trajectory.TrajectoryElement;
 import msg.trajectory.TrajectoryMessage;
 
 /**

@@ -102,7 +102,7 @@ public class ClientThread extends MyLoopedRunnable implements IOpenIGTMessageSen
 						createSocket(), 
 						client, this, messageParser);
 			} catch (IOException e) {
-				log.warn("Could not connect to {}:{}. {}", ip, port, e.getMessage());
+				log.debug("Could not connect to {}:{}. {}", ip, port, e.getMessage());
 			}
 		}
 		else {
@@ -125,7 +125,6 @@ public class ClientThread extends MyLoopedRunnable implements IOpenIGTMessageSen
 	//		}
 		}
 		catch (ConnectException e) {
-			log.warn("Could not connect to {}:{}. {}", ip, port, e.getMessage());
 			throw e;
 		}
 		return retVal;

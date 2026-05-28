@@ -74,7 +74,8 @@ public class TLSv13Test {
 
     public static class EchoServer implements Runnable, AutoCloseable {
 
-        private static final int FREE_PORT = 0;
+        @SuppressWarnings("unused")
+		private static final int FREE_PORT = 0;
 
         private final SSLServerSocket sslServerSocket;
 
